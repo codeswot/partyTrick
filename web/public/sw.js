@@ -1,4 +1,5 @@
-const CACHE = 'party-trick-v1'
+const PREFIX = 'party-trick-'
+const CACHE = `${PREFIX}v2`
 const SHELL = ['./', './manifest.webmanifest', './favicon.svg', './icon-192.png', './icon-512.png']
 const scope = new URL(self.registration.scope)
 
@@ -15,7 +16,7 @@ self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches
       .keys()
-      .then((keys) => Promise.all(keys.filter((key) => key !== CACHE).map((key) => caches.delete(key))))
+      .then((keys) => Promise.all(keys.filter((key) => key.startsWith(PREFIX) && key !== CACHE).map((key) => caches.delete(key))))
       .then(() => self.clients.claim()),
   )
 })
