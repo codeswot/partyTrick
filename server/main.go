@@ -4,6 +4,7 @@ import (
 	"embed"
 	"io/fs"
 	"log"
+	"mime"
 	"net/http"
 	"os"
 	"strings"
@@ -13,6 +14,8 @@ import (
 var dist embed.FS
 
 func main() {
+	mime.AddExtensionType(".webmanifest", "application/manifest+json")
+
 	root, err := fs.Sub(dist, "dist")
 	if err != nil {
 		log.Fatal(err)
@@ -27,10 +30,13 @@ func main() {
 		w.Write([]byte("ok\n"))
 	})
 	mux.HandleFunc("GET /", func(w http.ResponseWriter, r *http.Request) {
-		if r.URL.Path == "/" || r.URL.Path == "/index.html" {
+		switch r.URL.Path {
+		case "/", "/index.html", "/sw.js", "/manifest.webmanifest":
 			w.Header().Set("Cache-Control", "no-cache")
-		} else if strings.HasPrefix(r.URL.Path, "/assets/") {
-			w.Header().Set("Cache-Control", "public, max-age=31536000, immutable")
+		default:
+			if strings.HasPrefix(r.URL.Path, "/assets/") {
+				w.Header().Set("Cache-Control", "public, max-age=31536000, immutable")
+			}
 		}
 		files.ServeHTTP(w, r)
 	})
