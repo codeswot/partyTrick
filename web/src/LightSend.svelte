@@ -165,7 +165,7 @@
   readout="{data.length}/{MAX_LIGHT_BYTES} bytes{frame ? `, ${seconds.toFixed(1)} s` : ''}"
 >
   {#snippet screen()}
-    <MessageBox invalid={tooLong} disabled={busy} photos={false} />
+    <MessageBox invalid={tooLong} disabled={busy} photos={false} invoices={false} />
     {#if !ui.drawing}
       <div class="middle">
         <BitTape parts={frame?.parts ?? []} {playhead} bind:selected empty="" />

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { useFor, wifiText } from './actions'
+import { invoiceText, useFor, wifiText } from './actions'
 
 describe('uses for received text', () => {
   it('recognises links, with or without the https', () => {
@@ -26,5 +26,25 @@ describe('uses for received text', () => {
   it('recognises phone numbers but not short numbers', () => {
     expect(useFor('+44 20 7946 0958')).toEqual({ kind: 'phone', uri: 'tel:+442079460958' })
     expect(useFor('12345')).toBeNull()
+  })
+})
+
+describe('invoice to send', () => {
+  const body = '1pvjluezpp5qqqsyqcyq5rqwzqfqqqsyqcyq5rqwzqfqqqsyqcyq5rqwzqfqypq'
+
+  it('keeps just the invoice, lowercased, with its amount', () => {
+    expect(invoiceText(`  lightning:LNBC2500U${body.toUpperCase()}\n`)).toEqual({ bolt11: `lnbc2500u${body}`, sats: 250000 })
+    expect(invoiceText(`lnbc${body}`)).toEqual({ bolt11: `lnbc${body}`, sats: null })
+  })
+
+  it('round-trips into the receiver as the same invoice', () => {
+    const sent = invoiceText(`lnbc10n${body}`)
+    expect(sent && useFor(sent.bolt11)).toEqual({ kind: 'invoice', uri: `lightning:lnbc10n${body}`, sats: 1 })
+  })
+
+  it('rejects anything that is not a Lightning invoice', () => {
+    expect(invoiceText('hello')).toBeNull()
+    expect(invoiceText('https://example.com')).toBeNull()
+    expect(invoiceText('')).toBeNull()
   })
 })

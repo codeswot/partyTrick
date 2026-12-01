@@ -11,6 +11,12 @@ export function wifiText(network: string, password: string): string {
   return `WIFI:T:WPA;S:${escape(network)};P:${escape(password)};;`
 }
 
+export function invoiceText(input: string): { bolt11: string; sats: number | null } | null {
+  const use = useFor(input)
+  if (use?.kind !== 'invoice') return null
+  return { bolt11: use.uri.slice('lightning:'.length).toLowerCase(), sats: use.sats }
+}
+
 export function useFor(text: string): Use | null {
   const t = text.trim()
 

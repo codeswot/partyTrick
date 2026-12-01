@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { wifiText } from '../lib/actions'
+  import { invoiceText, wifiText } from '../lib/actions'
   import { compressPhoto, PHOTO_LEVELS, photoBudget, type PhotoLevel } from '../lib/photo'
   import { settings } from '../lib/settings.svelte'
   import { ui } from '../lib/ui.svelte'
@@ -10,13 +10,23 @@
     invalid?: boolean
     disabled?: boolean
     photos?: boolean
+    invoices?: boolean
   }
-  let { invalid = false, disabled = false, photos = true }: Props = $props()
+  let { invalid = false, disabled = false, photos = true, invoices = true }: Props = $props()
 
   let picker = $state<HTMLInputElement>()
   let error = $state('')
   let busy = $state(false)
   let wifi = $state<{ network: string; password: string } | null>(null)
+  let invoice = $state<string | null>(null)
+  let parsedInvoice = $derived(invoice === null ? null : invoiceText(invoice))
+  let invoiceHint = $derived(
+    parsedInvoice
+      ? `Lightning invoice ${parsedInvoice.sats === null ? 'for any amount' : `for ${parsedInvoice.sats.toLocaleString()} sats`}. Only the invoice is sent; nothing is paid.`
+      : invoice
+        ? 'That isn’t a Lightning invoice (lnbc…).'
+        : 'Paste a Lightning invoice to request a payment.',
+  )
 
   let photo = $derived(photos ? ui.photo : null)
   let doodle = $derived(photo ? null : ui.doodle)
@@ -61,6 +71,20 @@
     ui.lock = !ui.lock
   }
 
+  async function pasteInvoice() {
+    error = ''
+    try {
+      invoice = (await navigator.clipboard.readText()).trim()
+    } catch {
+      error = 'Couldn’t read the clipboard. Paste the invoice into the box instead.'
+    }
+  }
+
+  function useInvoice() {
+    if (parsedInvoice) ui.text = parsedInvoice.bolt11
+    invoice = null
+  }
+
   function useWifi() {
     if (wifi?.network) ui.text = wifiText(wifi.network, wifi.password)
     wifi = null
@@ -89,8 +113,11 @@
         {#if photo || doodle}
           {#if doodle}<button type="button" {disabled} onclick={() => (ui.drawing = true)}>Edit</button>{/if}
           <button type="button" {disabled} onclick={clear}>Remove {photo ? 'photo' : 'drawing'}</button>
-        {:else if !wifi}
+        {:else if !wifi && invoice === null}
           <button type="button" {disabled} onclick={() => (wifi = { network: '', password: '' })}>Wi‑Fi</button>
+          {#if invoices}
+            <button type="button" {disabled} onclick={() => (invoice = '')}>Invoice</button>
+          {/if}
           <button type="button" {disabled} onclick={() => (ui.drawing = true)}>Draw</button>
           {#if photos}
             <button type="button" disabled={disabled || busy} onclick={() => picker?.click()}>{busy ? 'Compressing…' : 'Photo'}</button>
@@ -122,6 +149,25 @@
         <span class="tools">
           <button type="button" onclick={() => (wifi = null)}>Cancel</button>
           <button type="submit" class="go" disabled={!wifi.network}>Use</button>
+        </span>
+      </form>
+    {:else if invoice !== null}
+      <form class="invoice" onsubmit={(e) => (e.preventDefault(), useInvoice())}>
+        <input
+          bind:value={invoice}
+          placeholder="lnbc…"
+          aria-label="Lightning invoice"
+          aria-describedby="invoice-hint"
+          aria-invalid={invoice !== '' && !parsedInvoice}
+          autocomplete="off"
+          autocapitalize="off"
+          spellcheck="false"
+        />
+        <p id="invoice-hint" class="hint" class:bad={invoice !== '' && !parsedInvoice}>{invoiceHint}</p>
+        <span class="tools">
+          <button type="button" onclick={pasteInvoice}>Paste</button>
+          <button type="button" onclick={() => (invoice = null)}>Cancel</button>
+          <button type="submit" class="go" disabled={!parsedInvoice}>Use</button>
         </span>
       </form>
     {:else}
@@ -198,6 +244,36 @@
     background: var(--screen);
     font-size: 16px;
     color: var(--white);
+  }
+
+  .invoice {
+    display: grid;
+    gap: var(--s2);
+  }
+
+  .invoice input {
+    min-width: 0;
+    height: 32px;
+    padding: 0 var(--s2);
+    border: 1px solid var(--green-dim);
+    border-radius: 4px;
+    background: var(--screen);
+    font-size: 16px;
+    color: var(--white);
+  }
+
+  .invoice .hint {
+    margin: 0;
+    font-size: 11px;
+    color: var(--green);
+  }
+
+  .invoice .hint.bad {
+    color: var(--alarm);
+  }
+
+  .invoice .tools {
+    justify-content: flex-end;
   }
 
   .wifi .tools {
