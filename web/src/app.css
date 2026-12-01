@@ -1,0 +1,362 @@
+@import '@fontsource/geist-mono/latin-400.css';
+@import '@fontsource/geist-mono/latin-500.css';
+@import '@fontsource/silkscreen/latin-400.css';
+
+:root {
+  --screen: #030403;
+  --green: #86f56b;
+  --green-dim: #4f9f41;
+  --green-faint: rgba(134, 245, 107, 0.13);
+  --white: #f3f6f1;
+  --alarm: #ff6b5a;
+
+  --room: #0a0a0b;
+  --shell: #2a2a2c;
+  --shell-hi: #35353a;
+  --shell-lo: #1e1e20;
+  --well: #101011;
+  --ink: #e8eae6;
+  --ink-dim: #8c8e90;
+
+  --mono: 'Geist Mono', ui-monospace, 'SF Mono', Consolas, monospace;
+  --pixel: 'Silkscreen', var(--mono);
+
+  --s1: 4px;
+  --s2: 8px;
+  --s3: 12px;
+  --s4: 16px;
+  --s5: 20px;
+
+  font: 400 13px/1.45 var(--mono);
+  color-scheme: dark;
+  accent-color: var(--green);
+  color: var(--ink);
+  background: var(--room);
+  -webkit-font-smoothing: antialiased;
+  -webkit-text-size-adjust: 100%;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--room);
+}
+
+::selection {
+  background: var(--green);
+  color: #041003;
+}
+
+button,
+textarea,
+input {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+:focus-visible {
+  outline: 2px solid var(--green);
+  outline-offset: 2px;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.caption {
+  margin: 0;
+  color: var(--green);
+  text-wrap: pretty;
+}
+
+.caption.alarm {
+  color: var(--alarm);
+}
+
+.box {
+  padding: var(--s2) var(--s3) var(--s3);
+  border: 1px solid var(--green);
+  border-radius: 6px;
+  background: #0a1a08;
+  box-shadow: 0 0 16px rgba(134, 245, 107, 0.14);
+}
+
+.box:focus-within {
+  box-shadow:
+    0 0 0 1px var(--green),
+    0 0 20px rgba(134, 245, 107, 0.3);
+}
+
+.box.invalid {
+  border-color: var(--alarm);
+  box-shadow: none;
+}
+
+.box.received {
+  border-color: var(--green-dim);
+  box-shadow: none;
+}
+
+.box.received.fresh {
+  border-color: var(--white);
+  box-shadow: 0 0 20px rgba(243, 246, 241, 0.25);
+}
+
+.box .head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 24px;
+  margin-bottom: var(--s1);
+  font-size: 11px;
+  color: var(--green);
+}
+
+.box .tools {
+  display: flex;
+  gap: var(--s1);
+}
+
+.box .tools button,
+.box .tools a {
+  display: inline-flex;
+  align-items: center;
+  height: 24px;
+  padding: 0 var(--s2);
+  border: 1px solid var(--green-dim);
+  border-radius: 4px;
+  background: none;
+  font-size: 11px;
+  color: var(--green);
+  text-decoration: none;
+}
+
+.box .tools .go,
+.box .tools a {
+  border-color: var(--green);
+  background: var(--green);
+  color: #041003;
+}
+
+.box .tools button:disabled {
+  opacity: 0.4;
+}
+
+.box .foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s3);
+  height: 24px;
+  margin-top: var(--s2);
+  font-size: 11px;
+  color: var(--green);
+}
+
+.box .pin {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+}
+
+.box .pin input {
+  width: 76px;
+  height: 24px;
+  padding: 0 var(--s1);
+  border: 1px solid var(--green-dim);
+  border-radius: 4px;
+  background: var(--screen);
+  font-size: 16px;
+  color: var(--white);
+}
+
+.box .pin input::placeholder {
+  color: var(--green-dim);
+}
+
+.box .check {
+  display: flex;
+  align-items: center;
+  gap: var(--s1);
+}
+
+.box .check input {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+}
+
+.box textarea,
+.box .text {
+  display: block;
+  width: 100%;
+  min-height: 48px;
+  font-size: 16px;
+  line-height: 24px;
+  color: var(--white);
+}
+
+.box textarea {
+  height: 48px;
+  padding: 0;
+  border: 0;
+  resize: none;
+  background: none;
+  caret-color: var(--green);
+}
+
+.box textarea:focus-visible {
+  outline: none;
+}
+
+.box textarea::placeholder,
+.box .none {
+  color: var(--green-dim);
+}
+
+.box .text {
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.box img {
+  display: block;
+  height: 72px;
+  max-width: 100%;
+  object-fit: contain;
+  border: 1px solid var(--green-dim);
+  background: #000;
+}
+
+.deck {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: var(--s3);
+}
+
+.deck > :first-child {
+  justify-self: start;
+}
+
+.deck > :last-child {
+  justify-self: end;
+}
+
+.key {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s2);
+  width: 100%;
+  height: 48px;
+  border: 0;
+  border-radius: 14px;
+  background: linear-gradient(180deg, var(--shell-hi), var(--shell));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.09),
+    0 0 0 1px #0c0c0d,
+    0 3px 0 #0c0c0d,
+    0 6px 10px rgba(0, 0, 0, 0.45);
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--ink);
+  transition:
+    transform 60ms,
+    box-shadow 60ms;
+}
+
+.key:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.06),
+    0 0 0 1px #0c0c0d,
+    0 1px 0 #0c0c0d,
+    0 2px 4px rgba(0, 0, 0, 0.45);
+}
+
+.key:disabled {
+  cursor: not-allowed;
+  color: var(--ink-dim);
+}
+
+.key .led {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #1a2a17;
+  box-shadow: inset 0 1px 1px rgba(0, 0, 0, 0.8);
+}
+
+.key .led.on {
+  background: var(--green);
+  box-shadow: 0 0 8px var(--green);
+}
+
+.key:disabled .led {
+  background: #1d1d1f;
+}
+
+.legend {
+  font-size: 10px;
+  line-height: 12px;
+  color: var(--ink-dim);
+  text-align: center;
+}
+
+.boot .screen {
+  animation: power-on 0.75s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  transform-origin: 50% 50%;
+}
+
+@keyframes power-on {
+  0% {
+    transform: scale(0.2, 0.004);
+    filter: brightness(5);
+  }
+  35% {
+    transform: scale(1, 0.004);
+    filter: brightness(4);
+  }
+  70% {
+    filter: brightness(1.6);
+  }
+  100% {
+    transform: none;
+    filter: none;
+  }
+}
+
+.box.received.fresh {
+  animation: arrive 0.7s ease-out;
+}
+
+@keyframes arrive {
+  0% {
+    background: rgba(243, 246, 241, 0.35);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
